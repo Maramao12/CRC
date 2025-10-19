@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRC - Détection d'Erreurs</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Cyclic Redundancy Check</h1>
+            <p>Maîtrisez la détection d'erreurs avec la méthode CRC</p>
+        </header>
+
+        <!-- Section 1: Introduction avec Flip Cards -->
+        <div class="section">
+            <h2 style="text-align: center;"><span class="section-icon">🎯</span> Pourquoi le CRC ?</h2>
+            <p style="text-align: center; font-size: 1.2em; margin-bottom: 30px; color: #666;">
+                Survolez les cartes pour découvrir les secrets du CRC !
+            </p>
+            
+            <div class="cards-container">
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="icon">🚨</div>
+                            <h3>Le Problème</h3>
+                            <p>Que se passe-t-il ?</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p style="margin-bottom: 15px;"><strong>Imagine que ton ordinateur envoie un message important à travers un câble réseau.</strong></p>
+                            <p style="margin-bottom: 12px;">Le message en binaire :<br><span style="background: rgba(255,255,255,0.3); padding: 5px 10px; border-radius: 5px; font-family: monospace; font-size: 1.05em;">11010011101100</span></p>
+                            <p style="margin-bottom: 12px;">Une interférence modifie un bit... 💥</p>
+                            <p>Message reçu :<br><span style="background: rgba(255,76,60,0.3); padding: 5px 10px; border-radius: 5px; font-family: monospace; font-size: 1.05em;">11010011101101</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="icon">💡</div>
+                            <h3>La Solution</h3>
+                            <p>CRC à la rescousse !</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p style="margin-bottom: 15px;">Une seule erreur peut corrompre un mot de passe, une transaction ou une image !</p>
+                            <p style="margin-bottom: 15px; font-size: 1.15em;"><strong>C'est là que le CRC intervient comme un garde du corps numérique 🛡️</strong></p>
+                            <p>Il détecte les erreurs avant qu'elles causent des dégâts !</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="icon">🎓</div>
+                            <h3>Pourquoi ?</h3>
+                            <p>Les enjeux de la détection</p>
+                        </div>
+                        <div class="flip-card-back" style="text-align: center; padding: 25px 20px; font-size: 0.95em;">
+                            <p style="margin-bottom: 15px; font-size: 1.1em; font-weight: bold;">⚠️ Pourquoi détecter ?</p>
+                            <p style="line-height: 1.6; margin-bottom: 20px;">
+                                📁 Fichiers corrompus<br>
+                                📶 Wi-Fi instable<br>
+                                ⚡ Interférences<br>
+                                🔒 Intégrité garantie
+                            </p>
+                            
+                            <p style="margin-bottom: 15px; font-size: 1.1em; font-weight: bold;">🔧 Types d'erreurs</p>
+                            <p style="line-height: 1.6;">
+                                <strong>Inversion :</strong> 0↔1<br>
+                                <strong>Perte :</strong> bits manquants<br>
+                                <strong>Bruit :</strong> interférences
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">🎬 Simulation interactive</h3>
+            <div class="animation-box">
+                <div id="messageDemo" class="message-demo">Hello</div>
+                <button class="btn" onclick="simulateError()">Simuler une erreur de transmission</button>
+            </div>
+        </div>
+
+        <!-- Section 2: Principe général -->
+        <div class="section">
+            <h2 style="text-align: center; justify-content: center;"><span class="section-icon">⚙️</span> Principe général du CRC</h2>
+            <p>
+                Le <strong>CRC (Cyclic Redundancy Check)</strong> est une méthode de 
+                <strong>détection d'erreurs</strong> utilisée pour vérifier l'intégrité des données 
+                lors de leur transmission ou de leur stockage. 
+                Il repose sur une <strong>division binaire</strong> entre les bits du message et un polynôme appelé polynôme générateur.
+            </p>
+            
+            <div class="step">
+                <strong>Étape 1 :</strong> On ajoute des bits supplémentaires (appelés FCS - Frame Check Sequence) à la fin du message.
+            </div>
+            <div class="step">
+                <strong>Étape 2 :</strong> À la réception, on refait le calcul de division.
+            </div>
+            <div class="step">
+                <strong>Étape 3 :</strong> Si le reste = 0 → pas d'erreur ✅<br>
+                Si le reste ≠ 0 → erreur détectée ❌
+            </div>
+
+            <div class="animation-box">
+                <h3>🔄 Exemple visuel de transmission</h3>
+                <p style="font-size: 0.95em; color: #666; margin-bottom: 30px;">
+                    Regarde cette petite animation pour comprendre son rôle 👇
+                </p>
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 30px 0;">
+                    <div id="msgInit" style="background: #e8f5e9; padding: 20px; border-radius: 10px; border: 2px solid #4caf50; opacity: 0; transition: all 0.5s ease; transform: translateX(-30px); flex: 1; min-width: 250px;">
+                        <p style="margin: 0; font-weight: bold; color: #2e7d32; font-size: 0.95em;">Message initial</p>
+                        <p style="margin: 10px 0; font-family: monospace; font-size: 1.1em; color: #1b5e20;">11010011101100</p>
+                        <div style="font-size: 1.5em; margin: 5px 0;">➕</div>
+                        <p style="margin: 5px 0; font-weight: bold; color: #2e7d32; font-size: 0.9em;">Calcul CRC</p>
+                        <div style="background: #c8e6c9; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                            <p style="margin: 0; font-weight: bold; color: #1b5e20; font-size: 0.9em;">CRC généré</p>
+                            <p style="margin: 5px 0; font-family: monospace; font-size: 1.1em; color: #1b5e20;">011</p>
+                        </div>
+                    </div>
+
+                    <div id="arrow" style="font-size: 3em; opacity: 0; transition: all 0.5s ease; color: #2196f3; flex-shrink: 0;">
+                        ➡️
+                    </div>
+
+                    <div id="msgRecv" style="background: #fff3e0; padding: 20px; border-radius: 10px; border: 2px solid #ff9800; opacity: 0; transition: all 0.5s ease; transform: translateX(30px); flex: 1; min-width: 250px;">
+                        <p style="margin: 0; font-weight: bold; color: #e65100; font-size: 0.95em;">Message reçu</p>
+                        <p style="margin: 10px 0; font-family: monospace; font-size: 1.1em; color: #e65100;">11010011101101</p>
+                        <div style="font-size: 1.5em; margin: 5px 0;">➕</div>
+                        <p style="margin: 5px 0; font-weight: bold; color: #e65100; font-size: 0.9em;">Vérification CRC</p>
+                        <div style="background: #ffccbc; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                            <p style="margin: 0; font-weight: bold; color: #bf360c; font-size: 0.9em;">Erreur détectée 🔺</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="crcResult" style="padding: 20px; border-radius: 10px; margin: 20px 0; font-size: 1.1em; font-weight: bold; text-align: center; min-height: 40px;">
+                    Résultat : 
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="playAnimation" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-size: 1.1em; padding: 15px 40px;">
+                        ▶️ Lancer l'animation
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Étapes du calcul -->
+        <div class="section">
+            <h2><span class="section-icon">🧮</span> Étapes du calcul CRC</h2>
+            
+            <div class="step">
+                <strong>1.</strong> Choisir un polynôme générateur (ex: x³ + x + 1 → 1011 en binaire)
+            </div>
+            <div class="step">
+                <strong>2.</strong> Prendre le message original (ex: 1101)
+            </div>
+            <div class="step">
+                <strong>3.</strong> Ajouter des zéros à la fin (autant que le degré du polynôme)
+            </div>
+            <div class="step">
+                <strong>4.</strong> Effectuer une division binaire (XOR)
+            </div>
+            <div class="step">
+                <strong>5.</strong> Le reste obtenu est le CRC
+            </div>
+            <div class="step">
+                <strong>6.</strong> Ajouter ce CRC au message original
+            </div>
+
+            <div class="animation-box">
+                <h3>Visualisation étape par étape</h3>
+                <div id="stepDisplay" style="font-size: 1.2em; margin: 20px 0; min-height: 60px;">
+                    Cliquez sur "Suivant" pour commencer
+                </div>
+                <button class="btn" onclick="nextStep()">Suivant</button>
+                <button class="btn" onclick="resetSteps()" style="background: #95a5a6;">Recommencer</button>
+            </div>
+        </div>
+
+        <!-- Section 4: Exemple concret -->
+        <div class="section">
+            <h2><span class="section-icon">📡</span> Exemple concret de calcul CRC</h2>
+            
+            <div class="calculator">
+                <h3>Simulateur CRC interactif</h3>
+                <label>Message (binaire) :</label>
+                <input type="text" id="messageInput" placeholder="Ex: 11010011101100" value="11010011101100">
+                
+                <label>Polynôme générateur (binaire) :</label>
+                <input type="text" id="polyInput" placeholder="Ex: 1011" value="1011">
+                
+                <button class="btn" onclick="calculateCRC()">Calculer le CRC</button>
+                
+                <div id="crcResult2" class="result-box" style="display: none;">
+                    <h4>Résultats :</h4>
+                    <p><strong>Message original :</strong> <span id="origMsg"></span></p>
+                    <p><strong>Message étendu :</strong> <span id="extMsg"></span></p>
+                    <p><strong>CRC calculé :</strong> <span id="crcValue" style="color: #667eea; font-size: 1.3em;"></span></p>
+                    <p><strong>Message complet à transmettre :</strong> <span id="finalMsg" style="color: #27ae60; font-size: 1.3em;"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Vérification -->
+        <div class="section">
+            <h2><span class="section-icon">🧠</span> Vérification à la réception</h2>
+            <p>Le récepteur reçoit le message complet (données + CRC) et effectue la même division. Si le reste est 0, le message est valide !</p>
+
+            <div class="calculator">
+                <h3>Simulateur de réception</h3>
+                <label>Message reçu (avec CRC) :</label>
+                <input type="text" id="receivedMsg" placeholder="Ex: 11010011101100100" value="11010011101100100">
+                
+                <label>Polynôme générateur :</label>
+                <input type="text" id="polyCheck" placeholder="Ex: 1011" value="1011">
+                
+                <button class="btn" onclick="verifyMessage()">Vérifier le message</button>
+                
+                <div id="verifyResult"></div>
+            </div>
+        </div>
+
+        <!-- Section 6: Types de CRC -->
+        <div class="section">
+            <h2><span class="section-icon">🔍</span> Types de CRC les plus utilisés</h2>
+            <p>Le CRC est largement utilisé dans de nombreuses technologies modernes :</p>
+
+            <div class="tech-grid">
+                <div class="tech-card" onclick="showTechInfo('Ethernet')">
+                    <h3>🌐 Ethernet</h3>
+                    <p><strong>CRC-32</strong></p>
+                    <p>Réseaux locaux et communication réseau</p>
+                </div>
+                <div class="tech-card" onclick="showTechInfo('USB')">
+                    <h3>🔌 USB</h3>
+                    <p><strong>CRC-16</strong></p>
+                    <p>Transfert de données périphériques</p>
+                </div>
+                <div class="tech-card" onclick="showTechInfo('ZIP')">
+                    <h3>📦 Fichiers ZIP</h3>
+                    <p><strong>CRC-32</strong></p>
+                    <p>Compression et archivage</p>
+                </div>
+                <div class="tech-card" onclick="showTechInfo('QR')">
+                    <h3>📱 Codes QR</h3>
+                    <p><strong>CRC-CCITT</strong></p>
+                    <p>Codes-barres bidimensionnels</p>
+                </div>
+                <div class="tech-card" onclick="showTechInfo('HDD')">
+                    <h3>💾 Disques durs</h3>
+                    <p><strong>CRC-32</strong></p>
+                    <p>Intégrité des données stockées</p>
+                </div>
+                <div class="tech-card" onclick="showTechInfo('Modem')">
+                    <h3>📞 Modems</h3>
+                    <p><strong>CRC-16</strong></p>
+                    <p>Télécommunications</p>
+                </div>
+            </div>
+
+            <div id="techInfo" style="display: none;" class="alert alert-success"></div>
+        </div>
+
+        <!-- Section 8b: CRC Sniper -->
+        <div class="section">
+            <h2><span class="section-icon">🎯</span> CRC Sniper : Trouve l'erreur !</h2>
+            <p style="text-align: center; font-size: 1.2em; margin-bottom: 20px;">
+                Un bit erroné s'est glissé dans le message ! Trouve-le avant la fin du temps ! ⏱️
+            </p>
+
+            <div class="game-container" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                <div style="display: flex; justify-content: space-around; flex-wrap: wrap; margin-bottom: 30px; gap: 20px;">
+                    <div style="background: rgba(255,255,255,0.25); padding: 20px; border-radius: 15px; backdrop-filter: blur(10px); min-width: 140px;">
+                        <div style="font-size: 2.5em; font-weight: bold; color: white;">⏱️</div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.9); margin-top: 5px;">Temps</div>
+                        <div id="sniperTimer" style="font-size: 2em; font-weight: bold; color: #fff;">30</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.25); padding: 20px; border-radius: 15px; backdrop-filter: blur(10px); min-width: 140px;">
+                        <div style="font-size: 2.5em; font-weight: bold; color: white;">🎯</div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.9); margin-top: 5px;">Score</div>
+                        <div id="sniperScore" style="font-size: 2em; font-weight: bold; color: #ffd93d;">0</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.25); padding: 20px; border-radius: 15px; backdrop-filter: blur(10px); min-width: 140px;">
+                        <div style="font-size: 2.5em; font-weight: bold; color: white;">📊</div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.9); margin-top: 5px;">Niveau</div>
+                        <div id="sniperLevel" style="font-size: 2em; font-weight: bold; color: #6bcf7f;">1</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.25); padding: 20px; border-radius: 15px; backdrop-filter: blur(10px); min-width: 140px;">
+                        <div style="font-size: 2.5em; font-weight: bold; color: white;">🔥</div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.9); margin-top: 5px;">Combo</div>
+                        <div id="sniperCombo" style="font-size: 2em; font-weight: bold; color: #ff9ff3;">0</div>
+                    </div>
+                </div>
+
+                <div id="sniperGameArea" style="background: white; padding: 40px 30px; border-radius: 15px; margin: 20px 0; min-height: 300px;">
+                    <div style="text-align: center; color: #667eea;">
+                        <h3 style="color: #ff6b6b; margin-bottom: 20px;">🎯 Prêt à devenir un expert ?</h3>
+                        <p style="color: #666; margin-bottom: 20px; line-height: 1.8;">
+                            <strong>Comment jouer :</strong><br>
+                            1️⃣ Un message avec un bit erroné va apparaître<br>
+                            2️⃣ Clique sur le bit qui ne correspond pas au CRC attendu<br>
+                            3️⃣ Plus tu es rapide, plus tu gagnes de points !<br>
+                            4️⃣ Enchaîne les bonnes réponses pour un COMBO 🔥
+                        </p>
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 5px solid #ffc107;">
+                            <p style="color: #856404; margin: 0;">
+                                💡 <strong>Astuce :</strong> Le message original et son CRC sont affichés. Compare-les avec le message reçu !
+                            </p>
+                        </div>
+                        <button class="btn" onclick="startSniper()" style="font-size: 1.3em; padding: 20px 50px; background: linear-gradient(135deg, #ff6b6b, #ee5a6f);">
+                            🚀 Commencer la chasse !
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sniperFinalResult" style="display: none; background: white; padding: 30px; border-radius: 15px; margin: 20px 0;">
+                    <div class="celebration">🎊</div>
+                    <h3 style="color: #ff6b6b; text-align: center; margin: 20px 0;">Mission Terminée !</h3>
+                    <div id="sniperFinalStats" style="text-align: center; font-size: 1.2em; color: #666;"></div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn" onclick="startSniper()" style="background: linear-gradient(135deg, #ff6b6b, #ee5a6f);">🔄 Rejouer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 8d: Story Mode -->
+        <div class="section">
+            <h2><span class="section-icon">📚</span> Mission Cosmos : L'Aventure CRC</h2>
+            <p style="text-align: center; font-size: 1.2em; margin-bottom: 20px;">
+                Sauve les communications spatiales ! Une aventure narrative immersive 🚀
+            </p>
+
+            <div class="game-container" style="background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); color: white;">
+                <div id="storyGameArea">
+                    <div id="storyMenu">
+                        <div style="text-align: center; padding: 40px;">
+                            <div style="font-size: 5em; margin-bottom: 20px; animation: float 4s ease-in-out infinite;">🚀</div>
+                            <h3 style="color: #64b5f6; margin-bottom: 30px; font-size: 2em;">Mission Cosmos</h3>
+                            <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 30px; border-radius: 20px; margin: 30px auto; max-width: 700px; border: 2px solid rgba(100, 181, 246, 0.5); box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                                <p style="line-height: 1.8; font-size: 1.1em; margin-bottom: 20px; color: #2c3e50;">
+                                    <strong style="color: #e74c3c; font-size: 1.2em;">⚠️ Message d'urgence :</strong><br><br>
+                                    <span style="color: #34495e; font-weight: 500;">
+                                    Commandant, nous avons un problème ! Les communications avec notre station spatiale sont compromises. 
+                                    Des interférences cosmiques corrompent nos messages. Sans le CRC pour valider nos transmissions, 
+                                    nous risquons de perdre le contact avec l'équipage !
+                                    </span>
+                                </p>
+                                <p style="line-height: 1.8; font-size: 1.1em; color: #27ae60; font-weight: 500;">
+                                    Votre mission : réparer le système de communication en maîtrisant le CRC. 
+                                    Chaque niveau représente un défi croissant. Êtes-vous prêt, Commandant ?
+                                </p>
+                            </div>
+                            
+                            <div id="levelSelect" style="margin: 40px 0;">
+                                <h4 style="color: #64b5f6; margin-bottom: 25px;">Sélectionne ta mission :</h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto;">
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+                                <button class="btn" onclick="startStoryLevel(1)" style="font-size: 1.3em; padding: 20px 50px; background: linear-gradient(135deg, #42a5f5, #478ed1);">
+                                    🚀 Commencer la Mission 1
+                                </button>
+                                <button class="btn" onclick="resetStoryProgress()" style="font-size: 1.1em; padding: 15px 35px; background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                                    🔄 Réinitialiser tout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="storyPlayArea" style="display: none;"></div>
+                </div>
+
+                <div id="storyProgress" style="margin-top: 30px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 25px; border-radius: 15px; border: 2px solid rgba(100, 181, 246, 0.3);">
+                    <h3 style="text-align: center; color: #64b5f6; margin-bottom: 20px;">📊 Progression de la Mission</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+                        <div style="text-align: center; padding: 20px; background: rgba(76, 175, 80, 0.2); border-radius: 10px; border: 2px solid #4caf50;">
+                            <div style="font-size: 2em;">🏆</div>
+                            <div style="font-size: 1.8em; font-weight: bold;" id="storyLevelsCompleted">0</div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Missions réussies</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: rgba(255, 193, 7, 0.2); border-radius: 10px; border: 2px solid #ffc107;">
+                            <div style="font-size: 2em;">⭐</div>
+                            <div style="font-size: 1.8em; font-weight: bold;" id="storyStars">0</div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Étoiles obtenues</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: rgba(33, 150, 243, 0.2); border-radius: 10px; border: 2px solid #2196f3;">
+                            <div style="font-size: 2em;">🔓</div>
+                            <div style="font-size: 1.8em; font-weight: bold;" id="storyUnlocked">1</div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Niveaux débloqués</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 9: Conclusion -->
+        <div class="section">
+            <h2><span class="section-icon">🧾</span> Conclusion et résumé</h2>
+            
+            <p style="font-size:17px; line-height:1.7; color:#333; margin-top:20px;">
+                Le <strong>Contrôle de Redondance Cyclique (CRC)</strong> est une méthode de détection d'erreurs utilisée pour 
+                <strong>vérifier l'intégrité des données</strong> transmises.  
+                Basé sur une <strong>division binaire utilisant l'opération XOR</strong>, entre les bits du message et un
+                <strong>polynôme générateur</strong>.
+            </p>
+
+            <div style="background:#fef6f6; border-left:6px solid #e63946; padding:15px 20px; border-radius:10px; margin:25px 0;">
+                <h3 style="color:#e63946; margin-bottom:10px;">⚠️ Limites du CRC :</h3>
+                <ul style="list-style:none; padding-left:10px; color:#444; font-size:16px;">
+                    <li>🚫 Le CRC <strong>ne corrige pas</strong> les erreurs — il se contente de les détecter.</li>
+                    <li>⚠️ Certaines combinaisons d'erreurs spécifiques peuvent <strong>passer inaperçues</strong>.</li>
+                    <li>🔒 Ce n'est <strong>pas une méthode cryptographique</strong> : il ne protège pas contre les <strong>attaques</strong>.</li>
+                </ul>
+            </div>
+
+            <p style="font-size:17px; color:#333;">
+                👉 Pour des besoins de <strong>sécurité avancée</strong>, il est recommandé d'utiliser des 
+                <strong>fonctions de hachage cryptographiques</strong> comme <strong>SHA-256</strong> ou <strong>MD5</strong>, 
+                ou encore des <strong>codes correcteurs d'erreurs</strong> tels que <strong>Reed-Solomon</strong> ou <strong>Hamming</strong>.
+            </p>
+        </div>
+    </div>
+
+    <footer style="position: relative; overflow: hidden;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.1; pointer-events: none;">
+            <div class="float-icon" style="position: absolute; left: 10%; top: 20%; font-size: 3em; animation: float 3s ease-in-out infinite;">🚀</div>
+            <div class="float-icon" style="position: absolute; left: 30%; top: 60%; font-size: 2.5em; animation: float 4s ease-in-out infinite 0.5s;">💻</div>
+            <div class="float-icon" style="position: absolute; left: 50%; top: 30%; font-size: 3.5em; animation: float 3.5s ease-in-out infinite 1s;">🎓</div>
+            <div class="float-icon" style="position: absolute; left: 70%; top: 70%; font-size: 2.8em; animation: float 4.2s ease-in-out infinite 1.5s;">🔐</div>
+            <div class="float-icon" style="position: absolute; left: 85%; top: 40%; font-size: 3.2em; animation: float 3.8s ease-in-out infinite 2s;">⚡</div>
+        </div>
+        <p style="position: relative; z-index: 1;">Cyclic Redundancy Check : sécurité et fiabilité ✔️</p>
+    </footer>
+
+    <script src="/script.js"></script>
+</body>
+</html>
